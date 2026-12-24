@@ -2,9 +2,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),c=vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(root,'data.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'recipes.js'),'utf8'),c);
 const all=vm.runInContext('RECIPES',c),r=all.find(r=>r.id==='r_trial_smoky_black_bean_poblano_tomatillo_soup');
-assert(r&&r.trial&&r.fixedBatch);assert.equal(r.ingredients.length,16);assert.equal(r.steps.length,7);
+assert(r&&r.trial&&r.fixedBatch);assert.equal(r.ingredients.length,19);assert.equal(r.steps.length,8);
 assert.match(r.ingredients[0],/3 cans black beans, 15 oz EACH before draining/);
-assert.match(r.steps[0],/Do NOT use parchment/);assert.match(r.steps[3],/Turn off the heat[\s\S]*sealed personal blender/);
+assert.match(r.steps[1],/Do NOT use parchment/);assert.match(r.steps[4],/Turn off the heat[\s\S]*sealed personal blender/);
 assert.match(r.note,/within 2 hours[\s\S]*165 F[\s\S]*not yet cooked/);
 const page={innerHTML:''};Object.assign(c,{document:{getElementById:()=>page},checked:{},shopping:{},laundry:{},todayKey:()=> '2026-10-29'});
 const a=html.indexOf('function renderShopping()'),b=html.indexOf('\nfunction ',a+1);vm.runInContext(html.slice(a,b),c);
