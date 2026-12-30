@@ -62,6 +62,11 @@ async function run(){
   assert.equal(model(pending,'2026-12-30').morning.find(x=>x.key==='pet:fish-am').done,false,'optimistic Firebase echo is not a confirmed save');
   pending.advance(1500);assert.match(pending.view.innerHTML,/data-task="pet:fish-am"/);
   acknowledge();await tick();assert.equal(model(pending,'2026-12-30').morning.find(x=>x.key==='pet:fish-am').done,true);
+  const recurringPending=fixture('2026-12-31');let confirmSpider;
+  recurringPending.c.ST.update=()=>{recurringPending.laundry['pet-spider-feed-2026-12-31']=true;return new Promise(resolve=>{confirmSpider=resolve;});};
+  recurringPending.c.todayChecklistAction('pet:spider-feed',false);
+  assert.equal(model(recurringPending,'2026-12-31').items.find(x=>x.key==='pet:spider-feed').done,false,'recurring care stays visible through optimistic echo');
+  confirmSpider();await tick();assert.equal(model(recurringPending,'2026-12-31').items.find(x=>x.key==='pet:spider-feed').done,true);
   const workout=fixture('2026-12-31');let opened=0;workout.c.starterApplies=()=>true;workout.c.starterOpen=()=>{opened++;};
   workout.c.todayChecklistAction('movement',false);assert.equal(opened,1);assert.equal(workout.writes.length,0);
   workout.c.renderAll();assert.doesNotMatch(workout.view.innerHTML,/data-starter-surface|class="td-plan"/);

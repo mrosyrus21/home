@@ -21,7 +21,7 @@ function todayPetItem(key, label, time, date, everyTwoDays) {
   const log = 'pet-'+key+'-'+date, pending = window.__petSavePending;
   const last = todayPetLast(key, date), done = pending && pending.log===log ? pending.previousDone : !!laundry[log];
   const age = last ? todayPetDateDay(date)-todayPetDateDay(last) : null;
-  if (everyTwoDays && !done && age !== null && age < 2) return null;
+  if (everyTwoDays && !done && age !== null && age < 2 && !(pending && pending.log===log)) return null;
   return {key:'pet:'+key, label, time, done, notBefore:time==='Evening'?1080:0, note:everyTwoDays ? 'Every 2 days · log only after care is done.' : ''};
 }
 function todayPetAction(key, undo) {
