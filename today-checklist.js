@@ -18,7 +18,8 @@ function todayPetLast(key, date) {
   return dates.sort().at(-1) || null;
 }
 function todayPetItem(key, label, time, date, everyTwoDays) {
-  const last = todayPetLast(key, date), done = !!laundry['pet-'+key+'-'+date];
+  const log = 'pet-'+key+'-'+date, pending = window.__petSavePending;
+  const last = todayPetLast(key, date), done = pending && pending.log===log ? pending.previousDone : !!laundry[log];
   const age = last ? todayPetDateDay(date)-todayPetDateDay(last) : null;
   if (everyTwoDays && !done && age !== null && age < 2) return null;
   return {key:'pet:'+key, label, time, done, notBefore:time==='Evening'?1080:0, note:everyTwoDays ? 'Every 2 days · log only after care is done.' : ''};
@@ -27,7 +28,7 @@ function todayPetAction(key, undo) {
   if (!TODAY_PET_KEYS.includes(key) || !window.__stateHydrated || window.__petSavePending) return;
   const log = 'pet-'+key+'-'+todayKey(), previous = laundry[log], value = !undo;
   const updates = {}; updates['laundry/'+log] = value;
-  window.__petSavePending = true;
+  window.__petSavePending = {log, previousDone:!!previous};
   function failed() { if(previous===undefined) delete laundry[log]; else laundry[log]=previous; toast('Could not save pet care. Reconnect and try again.'); }
   try {
     const request = ST.update(updates);
@@ -116,7 +117,7 @@ function todayChecklistWater(item) {
 function todayPlantWateringHtml(date) {
   if (!wateringStateLoaded) return '<aside class="td-shopping"><div class="td-label">💧 Plant watering</div><p class="td-note">Loading saved watering history. No watering is being guessed.</p></aside>';
   const due = plantsDueOn(date);
-  return '<aside class="td-shopping"'+(due.length?' data-plant-watering-due':'')+'><div class="td-label">💧 ' + (due.length?'Check '+due.length+' plant'+(due.length===1?'':'s')+' due today':'Plant watering · all caught up') + '</div><p class="td-note">' + (due.length?due.map(p=>almanacEsc(p.name)+(p.plantType==='sundew_provisional'?' (pure-water tray top-up)':'')).join(' · '):'No plants are due. No extra watering needed from this reminder.') + '</p><button type="button" class="water-btn" onclick="switchTab(\'garden\');switchGardenSub(\'watering\')">Open watering reminders</button></aside>';
+  return '<aside class="td-shopping"'+(due.length?' data-plant-watering-due':'')+'><div class="td-label">💧 ' + (due.length?'Check '+due.length+' plant'+(due.length===1?'':'s')+' due today':'Plant watering · all caught up') + '</div><p class="td-note">' + (due.length?due.slice(0,3).map(p=>almanacEsc(p.name)+(p.plantType==='sundew_provisional'?' (pure-water tray top-up)':'')).join(' · ')+(due.length>3?' · +'+(due.length-3)+' more':''):'No plants are due. No extra watering needed from this reminder.') + '</p><button type="button" class="water-btn" onclick="switchTab(\'garden\');switchGardenSub(\'watering\')">Open watering reminders</button></aside>';
 }
 function renderTodayChecklist() {
   const el = document.getElementById('view-today'); if (!el) return;

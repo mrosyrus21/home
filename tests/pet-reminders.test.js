@@ -56,6 +56,12 @@ async function run(){
   assert.match(fail.view.innerHTML,/data-task="pet:fish-am"/);
   const loading=fixture('2026-12-30');loading.c.__stateHydrated=false;loading.c.todayChecklistAction('pet:fish-am',false);
   assert.equal(loading.writes.length,0);
+  const pending=fixture('2026-12-30');let acknowledge;
+  pending.c.ST.update=()=>{pending.laundry['pet-fish-am-2026-12-30']=true;return new Promise(resolve=>{acknowledge=resolve;});};
+  pending.c.todayChecklistAction('pet:fish-am',false);
+  assert.equal(model(pending,'2026-12-30').morning.find(x=>x.key==='pet:fish-am').done,false,'optimistic Firebase echo is not a confirmed save');
+  pending.advance(1500);assert.match(pending.view.innerHTML,/data-task="pet:fish-am"/);
+  acknowledge();await tick();assert.equal(model(pending,'2026-12-30').morning.find(x=>x.key==='pet:fish-am').done,true);
   const workout=fixture('2026-12-31');let opened=0;workout.c.starterApplies=()=>true;workout.c.starterOpen=()=>{opened++;};
   workout.c.todayChecklistAction('movement',false);assert.equal(opened,1);assert.equal(workout.writes.length,0);
   workout.c.renderAll();assert.doesNotMatch(workout.view.innerHTML,/data-starter-surface|class="td-plan"/);
