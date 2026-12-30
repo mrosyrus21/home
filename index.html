@@ -539,6 +539,23 @@ body::after{
 .plant-photo-controls,.plant-filter-controls{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px}
 .plant-photo-controls button,.plant-filter-controls button{background:var(--s3);border:1px solid var(--border2);border-radius:9px;padding:7px 10px;color:var(--text);font:11px 'Lora',serif;cursor:pointer}
 .plant-photo-controls button[aria-pressed="true"],.plant-filter-controls button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber2)}
+.watering-head{margin:0 0 14px;color:#edf8f3}
+.watering-head .today-date{color:#afc7c0;letter-spacing:.11em;font-style:normal}
+.watering-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:4px 0 12px}
+.watering-title h2{font:600 25px/1.2 'Playfair Display',Georgia,serif;letter-spacing:-.4px}
+.watering-counts{display:flex;align-items:center;gap:10px;font:500 12px/1.4 system-ui,sans-serif;color:#bec8ce}
+.watering-counts strong{color:#a7e6c7;font-weight:600}
+.watering-counts span{padding-left:10px;border-left:1px solid #ffffff30}
+.watering-head .plant-filter-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;background:#15161e;border:1px solid #2e303b;border-radius:15px}
+.watering-head .plant-filter-controls button{padding:5px 2px;border-radius:11px;background:none;border:1px solid transparent;color:#c6c3d1;min-height:42px;font:500 12px/1.3 system-ui,sans-serif}
+.watering-head .plant-filter-controls [aria-pressed="true"]{color:#c8f6e2;background:#203c37;border-color:#38685c}
+.watering-tip{margin:10px 0 0;color:#b9b6c8;font:12px/1.5 'Lora',Georgia,serif}
+.watering-head .water-reset-action{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px;border:1px solid #365752;border-radius:12px;background:#142a29;color:#c8f6e2;white-space:normal}
+.water-card-picture .water-card-compact-name{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.water-card-picture .water-card-compact-meta{color:#b5d7ce;font:12px/1.4 'Lora',Georgia,serif;margin-top:4px}
+.water-card-picture .water-card-compact-action{min-height:42px;padding-inline:12px;font-size:12px}
+.water-card-picture .water-row-menu summary{width:34px;height:42px}
+.water-card-compact-action:disabled{background:#24232d;color:#c4bfd1}
 .plant-photo-button{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:zoom-in}
 .plant-photo-button~div{pointer-events:none}
 .plant-card-photo{width:100%;height:100%;display:block}
@@ -790,7 +807,7 @@ body.v2-nav-ready .navbar{ background:transparent; border-bottom:none; box-shado
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<link rel="stylesheet" href="./today-checklist.css?v=20261108180100">
+<link rel="stylesheet" href="./today-checklist.css?v=20261230173600">
 <link rel="stylesheet" href="./starter-workout.css?v=20261114235900">
 </head>
 <body>
@@ -902,9 +919,9 @@ body.v2-nav-ready .navbar{ background:transparent; border-bottom:none; box-shado
 <script src="./data.js?v=20261230163100"></script>
 <script src="./workout-ab.js?v=20261114235900"></script>
 <script src="./starter-workout.js?v=20261230163100"></script>
-<script src="./today-checklist.js?v=20261230163100"></script>
+<script src="./today-checklist.js?v=20261230173600"></script>
 <script src="./watering-queue.js?v=20261230163100"></script>
-<script src="./recipes.js?v=20261230163100"></script>
+<script src="./recipes.js?v=20261230173600"></script>
 <script src="./sleep-finance.js?v=20261008193000"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
@@ -2739,13 +2756,14 @@ function renderGarden() {
   const el = document.getElementById("view-garden");
   const today = todayKey();
   const d = new Date();
-  let html = `<div class="today-date">${d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}</div>`;
+  const dateHeading = `<div class="today-date">${d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}</div>`;
   const visiblePlants=PLANTS.filter(gardenPlantMatches);
-  html+='<div class="plant-filter-controls" aria-label="Filter photographed pots">'+[["all","All"],["indoor","Indoor"],["outdoor","Outdoor"]].map(function(filter){
+  const filters='<div class="plant-filter-controls" aria-label="Filter photographed pots">'+[["all","All"],["indoor","Indoor"],["outdoor","Outdoor"]].map(function(filter){
     const count=PLANTS.filter(function(p){return filter[0]==="all"||(filter[0]==="mint"?p.plantType==="mint":p.loc===filter[0]);}).length;
     return '<button type="button" aria-pressed="'+(gardenPlantFilter===filter[0])+'" onclick="setGardenPlantFilter(\''+filter[0]+'\')">'+filter[1]+' · '+count+'</button>';
   }).join('')+'</div>';
-  html+='<div style="font-size:12px;margin:6px 0 12px"><a href="archive/plants/mint-2026-11-08.html" style="color:var(--text2)">Mint photo archive · '+PLANT_ARCHIVE.length+' pots</a></div>';
+  const mintArchive='<div style="font-size:12px;margin:6px 0 12px"><a href="archive/plants/mint-2026-11-08.html" style="color:var(--text2)">Mint photo archive · '+PLANT_ARCHIVE.length+' pots</a></div>';
+  let html = dateHeading + filters + mintArchive;
   const photo_ = id => plantPhotoData(PLANTS.find(p=>p.id===id)||{id:id}).photo;
   const photoPos_ = id => plantPhotoData(PLANTS.find(p=>p.id===id)||{id:id}).position;
   const photoCredit_ = id => (PLANT_INFO[id]||{}).photoCredit || "";
@@ -2815,9 +2833,13 @@ function renderGarden() {
     }
     const queue=buildWateringQueue(today).filter(function(entry){return gardenPlantMatches(entry.p);});
     const doneCount=queue.filter(function(x){return x.state.key==="watered";}).length;
-    html += `<div class="section-label">💧 Watering · ${queue.filter(x=>x.state.key==="due").length} due · ${doneCount} watered today</div>`;
-    html += '<div style="font-size:12px;line-height:1.6;padding:10px 12px;margin-bottom:12px;border:1px solid var(--border);border-radius:10px;color:var(--text2)">Fresh start: December 30. All active plants are due for a check until you log watering or defer a still-wet pot. No watering history was deleted or invented. Keep each plant’s usual interval; log Watered only after watering.</div>';
-    if(today===PLANT_WATERING_PLAN.startDate && PLANTS.some(p=>watered[p.id]!==today) && wateringOnline) html+='<button class="water-btn" style="width:100%;margin-bottom:12px" onclick="finishWateringResetDay()">I’ve finished watering all '+PLANTS.length+' active pots today</button>';
+    const dueCount=queue.filter(x=>x.state.key==="due").length;
+    html = `<header class="watering-head">${dateHeading}
+      <div class="watering-title"><h2>Watering</h2><div class="watering-counts"><strong>${dueCount} due</strong><span>${doneCount} watered today</span></div></div>
+      ${filters}`;
+    if(dueCount && wateringOnline) html+='<p class="watering-tip">Still wet? Use <b>⋯</b> to check again tomorrow.</p>';
+    if(today===PLANT_WATERING_PLAN.startDate && PLANTS.some(p=>watered[p.id]!==today) && wateringOnline) html+='<button class="water-btn water-reset-action" type="button" onclick="finishWateringResetDay()">I watered all '+PLANTS.length+' pots today</button>';
+    html+='</header>';
     if(!wateringOnline) html += `<div style="background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#FCD34D;font-family:'Lora',serif;line-height:1.5"><b>Offline:</b> the list is read-only. Reconnect before logging watering or moving a check.</div>`;
 
     function entryPending(entry){ return entry.ids.some(function(id){return !!wateringPending[id];}); }
@@ -2829,7 +2851,7 @@ function renderGarden() {
       if(entry.warning) return "Review date";
       const next=entry.nextDue ? new Date(entry.nextDue+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}) : "date unavailable";
       if(entry.state.key==="watered") return "Watered today · next "+next;
-      if(entry.state.key==="due") return (entry.p.plantType==="sundew_provisional"?"Top up tray":"Water")+(entry.overdue>0?" · "+entry.overdue+"d overdue":" today");
+      if(entry.state.key==="due") return (entry.p.plantType==="sundew_provisional"?"Top up tray":"Water")+(Number.isFinite(entry.overdue)&&entry.overdue>0?" · "+entry.overdue+"d overdue":" today");
       return next+" · every "+entry.p.days+"d";
     }
     function entryActions(entry){
@@ -2869,6 +2891,7 @@ function renderGarden() {
     });
     const tks=gardenTasksOn(today);
     if(tks.length){ html+=`<div class="section-label">📋 Tasks Today</div>`+groupedCardHTML(tks,""); }
+    html+=mintArchive;
   }
 
   else if (gardenSub === "harvest") {
@@ -5202,7 +5225,7 @@ setInterval(updateClock,30000);
 curtainInit();
 </script>
 <script>if('serviceWorker' in navigator && !(/claude\.ai|anthropic|usercontent|localhost/i.test(location.hostname) || location.hostname==='')){
-  var HG_BUILD_STAMP='20261230163100';
+  var HG_BUILD_STAMP='20261230173600';
   var __hgReloaded=false;
   var __hgBuildProbeBusy=false;
   var __hgBuildRetryTimer=0;

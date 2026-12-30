@@ -114,10 +114,46 @@ function todayChecklistWater(item) {
   const pct = Math.min(100, Math.round(count / goal * 100)), disabled = !window.__stateHydrated || clearing;
   return '<div class="td-water' + (clearing ? ' td-clearing' : '') + '" data-task="water"><div class="td-water-top"><span class="td-water-icon">💧</span><div class="td-copy"><div class="td-label">' + (clearing ? 'Water goal reached' : 'Water') + '</div><div class="td-note">' + count + ' / ' + goal + ' bottles · 32 oz each</div></div><button class="td-water-add" type="button" onclick="todayChecklistAction(\'water\',false)"' + (disabled ? ' disabled' : '') + '>+' + step + ' bottle' + (step === 1 ? '' : 's') + '</button></div><div class="td-water-track" role="progressbar" aria-label="Daily water goal" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + Math.min(count,goal) + '"><span style="width:' + pct + '%"></span></div><div class="td-water-tools"><button type="button" onclick="todayChecklistAction(\'water\',true)"' + (count <= 0 || disabled ? ' disabled' : '') + '>Undo ' + Math.min(step,count) + '</button><button type="button" onclick="waterSetGoal()">Goal: ' + goal + '</button><button type="button" onclick="waterSetServing()">Per tap: ' + step + '</button></div></div>';
 }
+function openTodayWatering() {
+  // The reminder counts every pot, even if the last Plants visit was filtered.
+  gardenPlantFilter = 'all';
+  gardenSub = 'watering';
+  switchTab('garden');
+  document.getElementById('subtabs').scrollIntoView({block:'start'});
+}
 function todayPlantWateringHtml(date) {
-  if (!wateringStateLoaded) return '<aside class="td-shopping"><div class="td-label">💧 Plant watering</div><p class="td-note">Loading saved watering history. No watering is being guessed.</p></aside>';
+  const icon = `<svg class="td-plant-art" aria-hidden="true" viewBox="0 0 52 52" fill="none">
+    <path d="M25 44C12 44 5 37 4 23c13-.5 23 6 21 21Z" fill="#69bd98"/>
+    <path d="M26 41C24 25 34 18 49 17c-2 15-9 25-23 24Z" fill="#a2e5b3"/>
+    <path d="M26 47C26 37 34 30 43 23M26 46C23 38 16 32 9 28" stroke="#29665b" stroke-width="2" stroke-linecap="round"/>
+    <path d="M21 3c-2 5-8 10-8 15a8 8 0 0 0 16 0c0-5-6-10-8-15Z" fill="#89dded"/>
+    <path d="M17 17q-1 3 2 5" stroke="#defbff" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="m38 4 1.3 4.7L44 10l-4.7 1.3L38 16l-1.3-4.7L32 10l4.7-1.3Z" fill="#f5dca3"/>
+  </svg>`;
+  if (!wateringStateLoaded) {
+    const error = typeof wateringStateError !== 'undefined' && wateringStateError;
+    return `<aside class="td-plants" role="status"><div class="td-plant-link">${icon}
+      <span class="td-copy"><span class="td-label">Plant watering</span>
+      <span class="td-plant-preview">${error ? 'History unavailable. Reconnect to check what’s due.' : 'Loading watering history…'}</span></span>
+    </div></aside>`;
+  }
   const due = plantsDueOn(date);
-  return '<aside class="td-shopping"'+(due.length?' data-plant-watering-due':'')+'><div class="td-label">💧 ' + (due.length?'Check '+due.length+' plant'+(due.length===1?'':'s')+' due today':'Plant watering · all caught up') + '</div><p class="td-note">' + (due.length?due.slice(0,3).map(p=>almanacEsc(p.name)+(p.plantType==='sundew_provisional'?' (pure-water tray top-up)':'')).join(' · ')+(due.length>3?' · +'+(due.length-3)+' more':''):'No plants are due. No extra watering needed from this reminder.') + '</p><button type="button" class="water-btn" onclick="switchTab(\'garden\');switchGardenSub(\'watering\')">Open watering reminders</button></aside>';
+  const names = due.slice(0, 2).map(p => {
+    const name = due.length > 2 ? p.name.split(/ [—·] /)[0] : p.name;
+    return almanacEsc(name) + (p.plantType === 'sundew_provisional' ? ' (pure-water tray top-up)' : '');
+  });
+  const preview = names.join(' · ') + (due.length > names.length ? ' + ' + (due.length - names.length) + ' more' : '');
+  return `<aside class="td-plants"${due.length ? ' data-plant-watering-due' : ''}>
+    <button type="button" class="td-plant-link" onclick="openTodayWatering()"
+      aria-label="Plant watering · ${due.length ? due.length + ' due' : 'All caught up'} · Open watering reminders" aria-describedby="td-plant-preview">
+      ${icon}
+      <span class="td-copy">
+        <span class="td-plant-heading"><span class="td-label">Plant watering</span>${due.length ? '<span class="td-plant-count">' + due.length + ' due</span>' : ''}</span>
+        <span class="td-plant-preview" id="td-plant-preview">${preview || 'All caught up for today'}</span>
+      </span>
+      <svg class="td-plant-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </button>
+  </aside>`;
 }
 function renderTodayChecklist() {
   const el = document.getElementById('view-today'); if (!el) return;

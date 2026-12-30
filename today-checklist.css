@@ -36,6 +36,38 @@
 .td-morning-steps .td-item:first-child{border-top:0}
 .td-morning-steps .td-label{font-size:12.5px}
 .td-morning-steps .td-note{font-size:10.5px}
+.td-plants{margin:12px}
+.td-plant-link{
+  display:flex;align-items:center;gap:13px;width:100%;min-height:64px;padding:13px 15px;
+  font:inherit;text-align:left;color:#d5f3e7;border-radius:14px;border:1px solid #365752;
+  background:radial-gradient(ellipse 120px 96px at 6% 80%,#305b524a,transparent),linear-gradient(110deg,#193333,#19272c 75%,#1d2d34);
+}
+button.td-plant-link{cursor:pointer;transition:border-color .18s}
+button.td-plant-link:hover,button.td-plant-link:focus-visible{border-color:#80c4ae}
+button.td-plant-link:active{background:#213e39}
+.td-plant-art{flex:none;width:46px;height:46px}
+.td-plant-heading{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px}
+.td-plant-heading .td-label{font-size:16px;color:#f1fbf5}
+.td-plant-count{font:600 11px/1.35 system-ui,sans-serif;white-space:nowrap;padding:3px 8px;border-radius:20px;background:#a7e6c7;color:#11332b}
+.td-plant-preview{display:block;margin-top:4px;color:#bad5cd;font:12px/1.45 'Lora',Georgia,serif;overflow-wrap:anywhere}
+.td-plant-arrow{flex:none;width:32px;height:32px;padding:6px;border:1px solid #45635f;border-radius:50%;background:#95efd709;color:#b1e8d5}
+.td-plants:not([data-plant-watering-due]) .td-plant-link{padding-block:10px;background:#182429;border-color:#304344}
+.td-plants:not([data-plant-watering-due]) .td-plant-art{width:35px;height:35px}
+@media(max-width:410px){
+  .td-plant-link{gap:10px;padding:13px 11px}
+  .td-plant-art{width:38px;height:38px}
+  .td-plant-heading .td-label{font-size:15px}
+  .td-plant-arrow{width:28px;height:28px;padding:4px}
+}
+@media(max-width:350px){
+  .td-plants{margin:9px}
+  .td-plant-link{gap:8px;padding:11px 9px}
+  .td-plant-link .td-plant-art{width:30px;height:30px}
+  .td-plant-arrow{width:19px;height:19px;padding:0;border:0;background:none}
+  .td-plant-heading{column-gap:6px}
+  .td-plant-heading .td-label{font-size:14px}
+  .td-plant-count{padding:2px 6px}
+}
 .td-water{padding:16px 18px;border-top:1px solid rgba(228,218,239,.085);background:rgba(75,125,155,.055)}
 .td-water-top{display:flex;gap:11px;align-items:center}
 .td-water-icon{font-size:21px;width:25px;text-align:center;flex:none}

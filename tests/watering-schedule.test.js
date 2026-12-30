@@ -106,7 +106,7 @@ function reminder(state, options = {}) {
   const photoData = () => ({photo, fit:"contain", position:"55% 45%"});
   const photoImage = photoImageFactory(photoData, escape, photoPreview);
   const render = reminderFactory(options.pending ? {fixture:"water"} : {}, !options.offline, () => photo, escape, photoData, () => "55% 45%", photoImage, photoPreview);
-  return render({id:p.id, p, ids:[p.id], state:queue.STATE[state], nextDue:"2026-11-21", overdue:0, days:options.unknown ? null : 1, warning:options.warning ? "Full warning must not render" : ""});
+  return render({id:p.id, p, ids:[p.id], state:queue.STATE[state], nextDue:"2026-11-21", overdue:options.overdue ?? 0, days:options.unknown ? null : 1, warning:options.warning ? "Full warning must not render" : ""});
 }
 const reminderLabels = {due:"Water today", soon:"Nov 21 · every 7d", good:"Nov 21 · every 7d", tomorrow:"Nov 21 · every 7d", watered:"Watered today · next Nov 21"};
 for (const [state, label] of Object.entries(reminderLabels)) {
@@ -150,6 +150,8 @@ for (const state of ["due", "soon", "good", "tomorrow"]) {
 }
 assert.match(reminder("due", {warning:true}), /water-card-compact-meta">Review date</);
 assert.match(reminder("due", {unknown:true}), /water-card-compact-meta">Water today</);
+assert.match(reminder("due", {unknown:true,overdue:Infinity}), /water-card-compact-meta">Water today</);
+assert.match(reminder("due", {overdue:3}), /water-card-compact-meta">Water · 3d overdue</);
 const careView = html.slice(careViewStart, gardenViewEnd);
 assert.match(careView, /const wi=WATER_INFO\[p\.id\]/, "Care must retain the existing per-plant watering guidance");
 assert.match(careView, /<details class="plant-watering-details">[^\n]+wi\.when[^\n]+wi\.thirst[^\n]+<\/details>/, "Care must offer the full when/how and moisture guidance in a collapsed disclosure");
