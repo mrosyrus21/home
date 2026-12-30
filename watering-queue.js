@@ -52,7 +52,7 @@
     const start = dateKeyDay(plant && plant.scheduleStart), now = dateKeyDay(dateKey);
     if (start === null || now === null || now < start) return lastWatered;
     const logged = dateKeyDay(lastWatered);
-    return logged !== null && logged >= start && logged <= now ? lastWatered : plant.scheduleStart;
+    return logged !== null && logged >= start && logged <= now ? lastWatered : (plant.scheduleDueUntilLogged ? null : plant.scheduleStart);
   }
 
   function effectiveDeferral(plant, pushedUntil, dateKey, version) {

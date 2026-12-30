@@ -899,12 +899,12 @@ body.v2-nav-ready .navbar{ background:transparent; border-bottom:none; box-shado
   <div id="view-forecast" style="display:none"></div>
 </div>
 
-<script src="./data.js?v=20261114230000"></script>
+<script src="./data.js?v=20261230161500"></script>
 <script src="./workout-ab.js?v=20261114235900"></script>
-<script src="./starter-workout.js?v=20261114235900"></script>
-<script src="./today-checklist.js?v=20261114235900"></script>
-<script src="./watering-queue.js?v=20261114230000"></script>
-<script src="./recipes.js?v=20261127180000"></script>
+<script src="./starter-workout.js?v=20261230161500"></script>
+<script src="./today-checklist.js?v=20261230161500"></script>
+<script src="./watering-queue.js?v=20261230161500"></script>
+<script src="./recipes.js?v=20261230161500"></script>
 <script src="./sleep-finance.js?v=20261008193000"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
@@ -2327,7 +2327,7 @@ function almanacRoutineTasks(hc){
     healthDetail="Five easy minutes: shoulder circles, thoracic rotations, hip-flexor stretch, and hamstring stretch. Strength stays later, after food and water.";
   }
   return ALMANAC_MORNING.filter(function(t){
-    return !(t.id==="work" && (dow===0 || dow===6));
+    return !["workout","warmup"].includes(t.id) && !(t.id==="work" && (dow===0 || dow===6));
   }).map(function(t){
     const x=Object.assign({},t);
     if(t.id==="sunlight") x.detail="Open blinds; step outside when it is light.";
@@ -2816,7 +2816,7 @@ function renderGarden() {
     const queue=buildWateringQueue(today).filter(function(entry){return gardenPlantMatches(entry.p);});
     const doneCount=queue.filter(function(x){return x.state.key==="watered";}).length;
     html += `<div class="section-label">💧 Watering · ${queue.filter(x=>x.state.key==="due").length} due · ${doneCount} watered today</div>`;
-    html += '<div style="font-size:12px;line-height:1.6;padding:10px 12px;margin-bottom:12px;border:1px solid var(--border);border-radius:10px;color:var(--text2)">November 14 is the planned schedule start, not a completed watering log. Nothing is marked watered until you log it. Mint is managed manually. If a pot is still wet on its watering day, use Still wet to defer; log Watered only after watering.</div>';
+    html += '<div style="font-size:12px;line-height:1.6;padding:10px 12px;margin-bottom:12px;border:1px solid var(--border);border-radius:10px;color:var(--text2)">Fresh start: December 30. All active plants are due for a check until you log watering or defer a still-wet pot. No watering history was deleted or invented. Keep each plant’s usual interval; log Watered only after watering.</div>';
     if(today===PLANT_WATERING_PLAN.startDate && PLANTS.some(p=>watered[p.id]!==today) && wateringOnline) html+='<button class="water-btn" style="width:100%;margin-bottom:12px" onclick="finishWateringResetDay()">I’ve finished watering all '+PLANTS.length+' active pots today</button>';
     if(!wateringOnline) html += `<div style="background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#FCD34D;font-family:'Lora',serif;line-height:1.5"><b>Offline:</b> the list is read-only. Reconnect before logging watering or moving a check.</div>`;
 
@@ -5202,7 +5202,7 @@ setInterval(updateClock,30000);
 curtainInit();
 </script>
 <script>if('serviceWorker' in navigator && !(/claude\.ai|anthropic|usercontent|localhost/i.test(location.hostname) || location.hostname==='')){
-  var HG_BUILD_STAMP='20261127180000';
+  var HG_BUILD_STAMP='20261230161500';
   var __hgReloaded=false;
   var __hgBuildProbeBusy=false;
   var __hgBuildRetryTimer=0;

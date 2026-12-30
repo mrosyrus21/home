@@ -51,7 +51,8 @@ assert.doesNotMatch(html, /Today's 3/, "the redundant Today's 3 card and complet
 assert.match(checklist, /key:'vitamin'[^\n]+done:!!laundry\['well-litfulo-' \+ date\]/, "the replacement reminder must use the existing saved vitamin completion state");
 assert.match(checklist, /label:'Vitamins \+ Litfulo'/, "Today must show one focused reminder that accurately names the whole lineup");
 assert.match(checklist, /key === 'vitamin'\) return toggleWellness\('litfulo'\)/, "the morning reminder must retain the existing history action");
-assert.match(checklist, /type="button" class="td-check" aria-label="Complete: /, "checklist completion must be labeled and keyboard accessible");
+assert.match(checklist, /type="button" class="td-check" aria-label="/, "checklist completion must be labeled and keyboard accessible");
+assert.match(checklist, /item.plan\?'Open workout: ':'Complete: '/, "workout navigation must not pretend to be completion");
 assert.match(checklist, /todaySectionState\('checklist:' \+ item\.key, item\.done\)/, "every checklist item must use the standard completion-and-collapse controller");
 assert.match(checklist, /key:'water'[^\n]+done:waterCount\(\) >= waterGoal\(\)/, "Water may clear only after the actual bottle goal");
 assert.doesNotMatch(html, /function habitsTodayHtml/, "the old oversized habits block must stay removed");

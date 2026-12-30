@@ -47,7 +47,7 @@ function starterFinish(){
  try{const request=ST.update(updates);if(request&&typeof request.catch==='function')request.catch(()=>{delete laundry[key];window.__starterLogPending=false;toast('Could not save. Reconnect and try Finish again.');renderAll();});}catch(_){delete laundry[key];window.__starterLogPending=false;toast('Could not save. Nothing logged.');renderAll();return;}
  window.__starterLogPending=false;starterStore();renderAll();
 }
-function starterOpen(){if(window.__checklistDisclosure)window.__checklistDisclosure.open.morning=true;starterUi(todayKey());renderAll();const el=starterVisibleSurface();if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function starterOpen(){starterUi(todayKey());switchTab('wellness');const el=starterVisibleSurface();if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
 function starterSurfaceHtml(date){
  const p=starterPlanForDate(date),s=starterUi(date),steps=starterSteps(date),key=s.preview||p.program,e=almanacEsc,done=starterDone(date),allowed=starterCanBegin(date),finish=steps.length+1;
  let content='';

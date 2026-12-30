@@ -50,7 +50,7 @@ function run() {
   const watering=fixture('2026-11-15');
   watering.c.plantsDue=[{name:'Banana croton',plantType:'croton'},{name:'Sundew',plantType:'sundew_provisional'}];
   watering.c.renderAll();
-  assert.match(watering.view.innerHTML,/Water 2 plants today/);
+  assert.match(watering.view.innerHTML,/Check 2 plants due today/);
   assert.match(watering.view.innerHTML,/Banana croton/);
   assert.match(watering.view.innerHTML,/Sundew \(pure-water tray top-up\)/);
   assert.equal(watering.writes.length,0,'showing due plants must not log watering');
@@ -61,7 +61,7 @@ function run() {
   assert.match(f.view.innerHTML,/Begin paid work/);
   assert.doesNotMatch(f.view.innerHTML,/data-task="movement"/,'Thursday recovery must not duplicate the morning walk and mobility');
   assert.match(f.view.innerHTML,/<details class="td-shopping" ontoggle=/,'shopping must initially be collapsed');
-  assert.match(f.view.innerHTML,/aria-valuemax="12"/,'shopping must not count toward daily progress');
+  assert.match(f.view.innerHTML,/aria-valuemax="16"/,'shopping and optional third fish feed must not count toward daily progress');
   f.c.todayChecklistAction('lunch',false);
   assert.match(f.view.innerHTML,/td-clearing[^>]*data-task="lunch"/,'new completion must briefly celebrate');
   assert.doesNotMatch(f.view.innerHTML,/class="td-done-row"/,'completed row must clear before entering Done');

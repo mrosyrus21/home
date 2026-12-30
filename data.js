@@ -4,7 +4,7 @@
 // with the inline <script> in index.html, which loads AFTER this file.
 // Objects: ROOMS, TASKS, SCHEDULE, PLANTS, PLANT_INFO, WATER_INFO,
 //          FUN_FACTS, CARE_INFO, HARVEST_INFO.
-// Per-pot watering intervals start November 8, 2026. Mint is archived; state history is retained.
+// Fresh due-check reset December 30, 2026. Mint is archived; state history is retained.
 // Edit plant/task/room data HERE. index.html keeps CONFIG/EYEBROWS/LAST_DEPLOY.
 // ═══════════════════════════════════════════════════════════════
 
@@ -2742,8 +2742,9 @@ function plantNote(p){
 }
 
 const PLANT_WATERING_PLAN = {
-  "startDate": "2026-11-14",
-  "baselineKind": "owner_planned_full_watering",
+  "startDate": "2026-12-30",
+  "dueUntilLogged": true,
+  "baselineKind": "owner_requested_due_reset",
   "intervals": {
     "jade": 21,
     "dianthus": 7,
@@ -2796,6 +2797,7 @@ const PLANTS = PLANT_INVENTORY_20261006.filter(p => p.plantType !== 'mint').map(
     loc: p.location,
     days: PLANT_WATERING_PLAN.perPot[p.id] || PLANT_WATERING_PLAN.intervals[p.careTemplateKey],
     scheduleStart: PLANT_WATERING_PLAN.startDate,
+    scheduleDueUntilLogged: !!PLANT_WATERING_PLAN.dueUntilLogged,
     checkOnly: false,
     lastWatered: p.receivedDate === '2026-10-31' ? null : '2026-10-06',
     preferredWateringMethod: 'bottom_watering',

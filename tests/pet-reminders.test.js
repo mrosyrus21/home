@@ -1,0 +1,65 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
+const {fixture}=require('./today-focus.test.js');
+const root=path.join(__dirname,'..');
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+function model(f,date){return f.c.todayChecklistItems(date,540,{workoutDone:false});}
+async function run(){
+  const pick=';return {ALMANAC_MORNING,RHYTHM,HEALTH_COACH,ROOMS,TASKS,SCHEDULE,PLANTS,PLANT_INFO,PLANT_WATERING_PLAN};';
+  const old=new Function(execFileSync('git',['show','HEAD:data.js'],{cwd:root,encoding:'utf8'})+pick)();
+  const current=new Function(fs.readFileSync(path.join(root,'data.js'),'utf8')+pick)();
+  for(const key of ['ALMANAC_MORNING','RHYTHM','HEALTH_COACH','ROOMS','TASKS','SCHEDULE','PLANT_INFO']) assert.equal(JSON.stringify(current[key]),JSON.stringify(old[key]),key+' preserved');
+  const withoutReset=plants=>plants.map(({scheduleStart,scheduleDueUntilLogged,...p})=>p);
+  assert.equal(JSON.stringify(withoutReset(current.PLANTS)),JSON.stringify(withoutReset(old.PLANTS)),'all plant IDs, intervals, photos and care preserved');
+  assert.equal(JSON.stringify(current.PLANT_WATERING_PLAN.intervals),JSON.stringify(old.PLANT_WATERING_PLAN.intervals));
+  assert.equal(JSON.stringify(current.PLANT_WATERING_PLAN.perPot),JSON.stringify(old.PLANT_WATERING_PLAN.perPot));
+  const f=fixture('2026-12-30',9),c=f.c;c.renderAll();
+  assert.equal(f.writes.length,0,'rendering creates no feeding or watering records');
+  const m=model(f,'2026-12-30');
+  assert.equal(m.morning.filter(x=>x.key==='pet:shrimp-am').length,1);
+  assert.equal(m.morning.filter(x=>x.key==='pet:fish-am').length,1);
+  assert.equal(m.items.filter(x=>x.key==='pet:fish-pm').length,1);
+  assert.equal(m.items.some(x=>x.key==='pet:spider-feed'),false,'last night feeding means no extra feed today');
+  assert.equal(m.items.some(x=>x.key==='pet:spider-water'),true,'unconfirmed water is not fabricated');
+  assert.equal(m.morning.concat(m.items).some(x=>x.key==='pet:fish-extra'),false,'optional third feed never blocks clearing Today');
+  assert.equal(c.todayPetLast('spider-feed','2026-12-30'),'2026-12-29');
+  f.laundry['pet-spider-feed-2026-12-01']=true;
+  f.laundry['pet-spider-feed-2027-01-05']=true;
+  f.laundry['pet-spider-feed-2026-02-31']=true;
+  assert.equal(c.todayPetLast('spider-feed','2026-12-30'),'2026-12-29','old, invalid and future records do not override confirmed baseline');
+  c.todayChecklistAction('pet:shrimp-am',false);await tick();
+  assert.equal(f.laundry['pet-shrimp-am-2026-12-30'],true);
+  assert.equal(f.writes.length,1);
+  assert.equal(f.laundry['pet-fish-am-2026-12-30'],undefined,'shrimp and fish completions independent');
+  f.advance(1000);assert.doesNotMatch(f.view.innerHTML,/data-task="pet:shrimp-am"/);
+  assert.match(f.view.innerHTML,/Done today/);
+  c.todayChecklistAction('pet:shrimp-am',true);await tick();
+  assert.equal(f.laundry['pet-shrimp-am-2026-12-30'],false);
+  assert.match(f.view.innerHTML,/data-task="pet:shrimp-am"/);
+  c.todayChecklistAction('pet:fish-extra',false);await tick();
+  assert.equal(f.laundry['pet-fish-extra-2026-12-30'],true);
+  assert.match(f.view.innerHTML,/optional third feed ✓/);
+  const next=fixture('2026-12-31');
+  assert.equal(model(next,'2026-12-31').items.some(x=>x.key==='pet:spider-feed'),true);
+  next.c.todayChecklistAction('pet:spider-feed',false);await tick();
+  next.advance(1000);assert.doesNotMatch(next.view.innerHTML,/data-task="pet:spider-feed"/);
+  for(const [date,due] of [['2027-01-01',false],['2027-01-02',true],['2027-01-04',true]]){
+    const later=fixture(date);later.laundry['pet-spider-feed-2026-12-31']=true;
+    assert.equal(model(later,date).items.some(x=>x.key==='pet:spider-feed'),due,date+' respects calendar days and missed care');
+    assert.equal(later.writes.length,0);
+  }
+  const restore=fixture('2026-12-30');restore.laundry['pet-fish-am-2026-12-30']=true;restore.c.renderAll();
+  assert.doesNotMatch(restore.view.innerHTML,/data-task="pet:fish-am"/,'saved completion restores collapsed');
+  const fail=fixture('2026-12-30');fail.c.ST.update=()=>Promise.reject(new Error('offline'));
+  fail.c.todayChecklistAction('pet:fish-am',false);await tick();
+  assert.equal(fail.laundry['pet-fish-am-2026-12-30'],undefined,'failed save never leaves false completed state');
+  assert.match(fail.view.innerHTML,/data-task="pet:fish-am"/);
+  const loading=fixture('2026-12-30');loading.c.__stateHydrated=false;loading.c.todayChecklistAction('pet:fish-am',false);
+  assert.equal(loading.writes.length,0);
+  const workout=fixture('2026-12-31');let opened=0;workout.c.starterApplies=()=>true;workout.c.starterOpen=()=>{opened++;};
+  workout.c.todayChecklistAction('movement',false);assert.equal(opened,1);assert.equal(workout.writes.length,0);
+  workout.c.renderAll();assert.doesNotMatch(workout.view.innerHTML,/data-starter-surface|class="td-plan"/);
+  const starter=fs.readFileSync(path.join(root,'starter-workout.js'),'utf8');assert.match(starter,/function starterOpen\(\)\{starterUi\(todayKey\(\)\);switchTab\('wellness'\)/);
+  console.log('Pet reminders: calendar recurrence, confirmed baseline, independent feeds, optional third, collapse/undo, failed save and read-only workout navigation passed');
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});
